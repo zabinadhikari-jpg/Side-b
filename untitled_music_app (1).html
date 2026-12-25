@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f1">
+<title>Side B — a place for albums</title>
+<style>
+:root{--bg:#f6f5f1;--paper:#fffefa;--ink:#191a18;--muted:#777872;--line:#e6e4dc;--accent:#344c43;--soft:#edf0eb;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:88px}
+header{padding:24px 20px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(246,245,241,.94);backdrop-filter:blur(12px);z-index:5}
+.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:-1px}.tag{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+main{padding:24px 18px}.eyebrow{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);font-weight:650}
+h1{font:normal 34px/1.08 Georgia,serif;letter-spacing:-1.3px;margin:9px 0 8px}h2{font:normal 24px Georgia,serif;margin:0 0 14px;letter-spacing:-.5px}
+.sub{color:var(--muted);margin:0 0 22px}.section{margin:28px 0}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.linkbtn{border:0;background:none;color:var(--accent);font-size:12px;font-weight:650;padding:5px}
+.hero{background:#e9ebe5;border-radius:22px;padding:22px;margin:20px 0 26px;position:relative;overflow:hidden}
+.hero:after{content:"◌";position:absolute;font:180px Georgia;color:rgba(52,76,67,.08);right:2px;top:-38px}
+.hero p{max-width:250px;color:#62675f;margin:8px 0 18px}.primary{background:var(--ink);color:white;border:0;border-radius:999px;padding:12px 17px;font-size:13px;font-weight:650}
+.secondary{background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:12px}
+.album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 13px}
+.album{min-width:0}.cover{width:100%;aspect-ratio:1;border-radius:8px;display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:0 4px 12px #17171712}
+.cover img{width:100%;height:100%;object-fit:cover}.cover .fallback{font:italic 21px Georgia;text-align:center;padding:15px;color:#fff;letter-spacing:-.5px}
+.album-title{font-weight:650;margin:8px 0 1px;font-size:13px}.artist{font-size:12px;color:var(--muted)}.rating{font-size:11px;color:var(--accent);margin-top:5px;letter-spacing:1px}
+.searchbox{display:flex;gap:8px;margin:16px 0 20px}.searchbox input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:13px 14px;outline:none}
+.result{display:flex;gap:13px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.result .cover{width:62px;flex:none}.result .meta{flex:1;min-width:0}
+.feed-item{padding:16px 0;border-bottom:1px solid var(--line)}.feed-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.feed-item p{margin:8px 0;font:17px/1.35 Georgia,serif}.feed-album{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:12px;font-weight:650}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,254,250,.96);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;padding:8px 4px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr)}nav button{border:0;background:none;color:#888;font-size:10px;padding:6px 1px;display:grid;gap:4px;justify-items:center}nav button span{font-size:19px;line-height:1}nav button.active{color:var(--accent);font-weight:700}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:15px 0}.stats strong{display:block;font:24px Georgia}.stats small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+input,textarea{color:var(--ink)}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:12px;outline:none}.field textarea{min-height:95px;resize:vertical}
+.modal{position:fixed;inset:0;background:#10120f88;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}.modal.open{display:flex}.sheet{background:var(--bg);width:min(600px,100%);max-height:90vh;overflow:auto;border-radius:22px 22px 14px 14px;padding:22px}.sheethead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:none;font-size:24px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#20231f;color:white;padding:10px 15px;border-radius:99px;font-size:12px;opacity:0;transition:.2s;z-index:30;pointer-events:none}.toast.show{opacity:1}
+@media(min-width:600px){main{padding:30px 26px}.album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">side b<span style="color:#718477">.</span></div><div class="tag">a place for albums</div></div><button class="secondary" onclick="openSearch()">＋ Add album</button></header>
+<main id="view"></main>
+</div>
+<nav><div class="navinner">
+<button class="active" data-tab="home" onclick="go('home')"><span>⌂</span>Home</button>
+<button data-tab="discover" onclick="go('discover')"><span>⌕</span>Discover</button>
+<button data-tab="diary" onclick="go('diary')"><span>▤</span>Diary</button>
+<button data-tab="lists" onclick="go('lists')"><span>▦</span>Lists</button>
+<button data-tab="profile" onclick="go('profile')"><span>○</span>You</button>
+</div></nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Write a review</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const seed=[
+ {id:'pink-moon',title:'Pink Moon',artist:'Nick Drake',year:1972,color:'#283b3c',rating:5,review:'A quiet little universe. Every listen feels like finding a room you forgot existed.'},
+ {id:'songs-of-love',title:'Songs of Love and Hate',artist:'Leonard Cohen',year:1971,color:'#594b43',rating:5,review:'Beautifully bleak, but never empty.'},
+ {id:'rubber-soul',title:'Rubber Soul',artist:'The Beatles',year:1965,color:'#68745c',rating:4.5,review:'A record that keeps opening new doors.'},
+ {id:'blue',title:'Blue',artist:'Joni Mitchell',year:1971,color:'#41647c',rating:5,review:'Intimate, direct, and endlessly human.'}
+];
+let albums=JSON.parse(localStorage.getItem('sideb_albums')||'null')||seed;
+let reviews=JSON.parse(localStorage.getItem('sideb_reviews')||'null')||[
+ {user:'quietstatic',album:'Pink Moon',artist:'Nick Drake',rating:5,text:'Some records feel less like listening and more like remembering.',time:'2 hours ago'},
+ {user:'mira.wav',album:'Blue',artist:'Joni Mitchell',rating:4.5,text:'A whole life in a handful of songs.',time:'Yesterday'}
+];
+let lists=JSON.parse(localStorage.getItem('sideb_lists')||'null')||['Albums for the long way home','Records that feel like rain'];
+let tab='home';
+function save(){localStorage.setItem('sideb_albums',JSON.stringify(albums));localStorage.setItem('sideb_reviews',JSON.stringify(reviews));localStorage.setItem('sideb_lists',JSON.stringify(lists))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cover(a){return `<div class="cover" style="background:${a.color||'#68745c'}">${a.art?`<img src="${esc(a.art)}" alt="">`:`<div class="fallback">${esc(a.title)}</div>`}</div>`}
+function card(a){return `<div class="album" onclick="reviewAlbum('${esc(a.id)}')">${cover(a)}<div class="album-title">${esc(a.title)}</div><div class="artist">${esc(a.artist)}${a.year?' · '+a.year:''}</div><div class="rating">${a.rating?'★ '+a.rating+'/5':'＋ Rate album'}</div></div>`}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const v=document.getElementById('view');
+ if(tab==='home')v.innerHTML=`<div class="eyebrow">Your listening life, collected</div><h1>Keep the albums<br>that keep you.</h1><p class="sub">A small corner of the internet for people who care about records.</p><div class="hero"><div class="eyebrow">Start your collection</div><h2>Every album has a story.</h2><p>Log what you love. Leave a note. Find your next favourite.</p><button class="primary" onclick="openSearch()">Find an album　↗</button></div><div class="section"><div class="section-head"><h2>Your recent records</h2><button class="linkbtn" onclick="go('diary')">View diary →</button></div><div class="album-grid">${albums.slice(0,4).map(card).join('')}</div></div><div class="section"><div class="section-head"><h2>From the community</h2><span class="eyebrow">Recent notes</span></div>${reviews.slice(0,3).map(feed).join('')}</div>`;
+ if(tab==='discover')v.innerHTML=`<div class="eyebrow">Find something worth hearing</div><h1>Discover.</h1><p class="sub">Search the collection or start with a record you love.</p><div class="searchbox"><input id="query" placeholder="Album or artist…" onkeydown="if(event.key==='Enter')searchAlbums()"><button class="primary" onclick="searchAlbums()">Search</button></div><div id="searchResults"><div class="eyebrow">A few places to start</div><div class="album-grid">${seed.map(card).join('')}</div></div>`;
+ if(tab==='diary')v.innerHTML=`<div class="eyebrow">Your personal listening log</div><h1>The diary.</h1><p class="sub">Every record you've added, in one place.</p><div class="panel stats"><div><strong>${albums.length}</strong><small>Albums</small></div><div><strong>${albums.filter(a=>a.rating).length}</strong><small>Rated</small></div><div><strong>${albums.length? (albums.reduce((n,a)=>n+(Number(a.rating)||0),0)/albums.filter(a=>a.rating).length||0).toFixed(1):'—'}</strong><small>Avg. rating</small></div></div>${albums.length?`<div class="album-grid">${albums.map(card).join('')}</div>`:`<div class="empty">Your diary is waiting for its first record.</div>`}`;
+ if(tab==='lists')v.innerHTML=`<div class="eyebrow">Put feelings into folders</div><h1>Your lists.</h1><p class="sub">Make little collections around moods, moments and sounds.</p><button class="primary" onclick="newList()">＋ Create a list</button><div class="section">${lists.map((l,i)=>`<div class="panel" onclick="toast('List editing is coming next.')"><div class="eyebrow">Collection ${String(i+1).padStart(2,'0')}</div><h2 style="margin:7px 0 2px">${esc(l)}</h2><div class="artist">A collection of records · Private for now</div></div>`).join('')}</div>`;
+ if(tab==='profile')v.innerHTML=`<div class="eyebrow">Your corner</div><h1>Your profile.</h1><p class="sub">A little portrait of your listening taste.</p><div class="panel"><div style="font:28px Georgia">listener_001</div><div class="artist">Here for the albums, not the algorithm.</div><div class="stats"><div><strong>${albums.length}</strong><small>Logged</small></div><div><strong>${reviews.filter(r=>r.user==='you').length}</strong><small>Reviews</small></div><div><strong>${lists.length}</strong><small>Lists</small></div></div></div><div class="section"><h2>Your favourite records</h2><div class="album-grid">${albums.filter(a=>a.rating>=4.5).slice(0,4).map(card).join('')||'<div class="empty">Rate an album 4.5 or higher to see it here.</div>'}</div></div><div class="eyebrow">Prototype · saved on this device</div>`;
+}
+function feed(r){return `<div class="feed-item"><div class="feed-top"><span>@${esc(r.user)}</span><span>${esc(r.time||'Just now')}</span></div><div class="rating">★ ${r.rating}/5</div><p>“${esc(r.text)}”</p><div class="feed-album">♫ ${esc(r.album)} <span style="color:var(--muted);font-weight:400">— ${esc(r.artist)}</span></div></div>`}
+function go(t){tab=t;render()}
+function openSearch(){go('discover');setTimeout(()=>document.getElementById('query')?.focus(),50)}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function showModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('open')}
+function reviewAlbum(id){let a=albums.find(x=>x.id===id);if(!a)return;showModal('Your note on this album',`<div style="display:flex;gap:13px;align-items:center">${cover(a)}<div><b>${esc(a.title)}</b><div class="artist">${esc(a.artist)}</div></div></div><div class="field"><label>Your rating (out of 5)</label><select id="rate" style="padding:12px;border:1px solid var(--line);border-radius:10px;background:white;width:100%">${[5,4.5,4,3.5,3,2.5,2,1.5,1].map(n=>`<option ${a.rating===n?'selected':''}>${n}</option>`).join('')}</select></div><div class="field"><label>Your review</label><textarea id="note" placeholder="What did this record leave with you?">${esc(a.review||'')}</textarea></div><button class="primary" style="width:100%" onclick="saveReview('${esc(id)}')">Save to my diary</button>`)}
+function saveReview(id){let a=albums.find(x=>x.id===id);a.rating=Number(document.getElementById('rate').value);a.review=document.getElementById('note').value.trim();reviews.unshift({user:'you',album:a.title,artist:a.artist,rating:a.rating,text:a.review||'Logged this one to my diary.',time:'Just now'});save();closeModal();render();toast('Saved to your diary.')}
+async function searchAlbums(){
+ let q=document.getElementById('query').value.trim();if(!q)return;let box=document.getElementById('searchResults');box.innerHTML='<div class="empty">Searching MusicBrainz…</div>';
+ try{let res=await fetch('https://musicbrainz.org/ws/2/release-group/?query='+encodeURIComponent(q)+'&type=album&fmt=json&limit=12',{headers:{'Accept':'application/json'}});let data=await res.json();let items=(data['release-groups']||[]).map(x=>({id:x.id,title:x.title,artist:(x['artist-credit']||[]).map(c=>c.name||c.artist?.name).join(', ')||'Unknown artist',year:x['first-release-date']?.slice(0,4)||'',color:'#69766b'}));window.lastResults=items;box.innerHTML=items.length?items.map((a,i)=>`<div class="result">${cover(a)}<div class="meta"><b>${esc(a.title)}</b><div class="artist">${esc(a.artist)} · ${esc(a.year)}</div><button class="linkbtn" onclick="addAlbum(${i})">＋ Add to diary</button></div></div>`).join(''):'<div class="empty">No albums found. Try another search.</div>'}
+ catch(e){box.innerHTML='<div class="empty">Search is unavailable right now. Check your connection and try again.</div>'}
+}
+function addAlbum(i){let a=window.lastResults[i];if(!a)return;if(albums.some(x=>x.id===a.id)){toast('Already in your diary.');return}albums.unshift(a);save();toast('Album added. Rate it from your diary.');go('diary')}
+function newList(){showModal('Create a collection',`<div class="field"><label>List name</label><input id="listName" placeholder="e.g. Records for rainy evenings"></div><button class="primary" style="width:100%" onclick="saveList()">Create list</button>`)}
+function saveList(){let n=document.getElementById('listName').value.trim();if(!n)return toast('Give your list a name first.');lists.unshift(n);save();closeModal();render();toast('Your list is ready.')}
+render();
+</script>
+</body></html>
